@@ -1,4 +1,4 @@
-import { API_KEY } from './auth.mjs';
+import { API_KEY } from "./auth.mjs";
 
 const baseURL = "https://v2.api.noroff.dev/";
 let allAuctions = [];
@@ -56,20 +56,17 @@ filterForm.addEventListener("submit", (e) => {
 
   if (filterValue === "newest") {
     filteredAuctions.sort((a, b) => new Date(b.created) - new Date(a.created));
-  } 
-  else if (filterValue === "endsSoon") {
+  } else if (filterValue === "endsSoon") {
     filteredAuctions.sort((a, b) => new Date(a.endsAt) - new Date(b.endsAt));
-  }
-  else if (filterValue === "user" && userQuery) {
-    filteredAuctions = filteredAuctions.filter(a => 
-      a.seller?.name?.toLowerCase() === userQuery
+  } else if (filterValue === "user" && userQuery) {
+    filteredAuctions = filteredAuctions.filter(
+      (a) => a.seller?.name?.toLowerCase() === userQuery,
     );
   }
 
   feed.innerHTML = "";
   displayCards(filteredAuctions);
 });
-
 
 // Fething auctions
 let lastFetchTime = 0;
@@ -88,12 +85,13 @@ async function fetchAuctions() {
     const res = await fetch(
       `${baseURL}auction/listings?sort=created&sortOrder=desc&limit=100&_active=true&_seller=true&_bids=true`,
       {
-        headers: { "X-Noroff-API-Key": API_KEY }
-      }
+        headers: { "X-Noroff-API-Key": API_KEY },
+      },
     );
 
     const data = await res.json();
-    if (!res.ok) throw new Error(data.errors?.[0]?.message || "Could not fetch auctions");
+    if (!res.ok)
+      throw new Error(data.errors?.[0]?.message || "Could not fetch auctions");
 
     allAuctions = data.data;
     lastFetchTime = now;
@@ -101,7 +99,6 @@ async function fetchAuctions() {
     feed.innerHTML = "";
     currentIndex = 0;
     displayNextCards(12);
-
   } catch (err) {
     console.error(err);
     alert("Could not fetch auctions.");
@@ -114,21 +111,26 @@ function displayNextCards(count) {
   displayCards(nextItems);
   currentIndex += nextItems.length;
 
-  loadMoreBtn.style.display = currentIndex < allAuctions.length ? "block" : "none";
+  loadMoreBtn.style.display =
+    currentIndex < allAuctions.length ? "block" : "none";
 }
 
 function displayCards(items) {
-  items.forEach(item => {
+  items.forEach((item) => {
     const bids = (item.bids || []).sort((a, b) => b.amount - a.amount);
     const highestBid = bids[0]?.amount || 0;
 
     const bidsHTML = bids.length
-      ? bids.map(bid => `
+      ? bids
+          .map(
+            (bid) => `
         <div class="d-flex justify-content-between mb-1">
           <span>${bid.bidder?.name || "Unknown"}</span>
           <span>${bid.amount} credits</span>
         </div>
-      `).join("")
+      `,
+          )
+          .join("")
       : `<span>No bids yet</span>`;
 
     const card = document.createElement("div");
@@ -139,17 +141,17 @@ function displayCards(items) {
       <div class="card-header d-flex justify-content-between align-items-center">
         <span>${item.title}</span>
         <a href="user.html?user=${encodeURIComponent(item.seller?.name)}">
-          <img src="${item.seller?.avatar?.url || 'default-avatar.jpg'}"
+          <img src="${item.seller?.avatar?.url || "default-avatar.jpg"}"
                class="rounded-circle me-2"
                style="width:32px;height:32px;">
           <span class="fw-bold">${item.seller?.name}</span>
         </a>
       </div>
 
-      <img src="${item.media[0]?.url || 'default-image.jpg'}" class="card-img-top">
+      <img src="${item.media[0]?.url || "default-image.jpg"}" class="card-img-top">
 
       <div class="card-body">
-        <p>${item.description || ''}</p>
+        <p>${item.description || ""}</p>
         <p>Ends: ${new Date(item.endsAt).toLocaleString()}</p>
 
         <h6>Bids:</h6>
@@ -188,7 +190,7 @@ function displayCards(items) {
 
 // Bidding function
 function attachBidListeners() {
-  document.querySelectorAll(".bid-form").forEach(form => {
+  document.querySelectorAll(".bid-form").forEach((form) => {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
 
@@ -198,22 +200,24 @@ function attachBidListeners() {
       const bidAmount = form.querySelector("input").value;
 
       try {
-        const res = await fetch(`${baseURL}auction/listings/${listingId}/bids`, {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${token}`,
-            "Content-Type": "application/json",
-            "X-Noroff-API-Key": API_KEY
+        const res = await fetch(
+          `${baseURL}auction/listings/${listingId}/bids`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+              "X-Noroff-API-Key": API_KEY,
+            },
+            body: JSON.stringify({ amount: Number(bidAmount) }),
           },
-          body: JSON.stringify({ amount: Number(bidAmount) })
-        });
+        );
 
         const data = await res.json();
         if (!res.ok) throw new Error(data.errors?.[0]?.message || "Bid failed");
 
         alert("Bid placed!");
         fetchAuctions();
-
       } catch (err) {
         alert(err.message);
       }
@@ -221,10 +225,9 @@ function attachBidListeners() {
   });
 }
 
-
 // Delete own listing
 function attachDeleteListeners() {
-  document.querySelectorAll(".delete-btn").forEach(btn => {
+  document.querySelectorAll(".delete-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
       if (!confirm("Delete this listing?")) return;
 
@@ -234,16 +237,15 @@ function attachDeleteListeners() {
         const res = await fetch(`${baseURL}auction/listings/${id}`, {
           method: "DELETE",
           headers: {
-            "Authorization": `Bearer ${token}`,
-            "X-Noroff-API-Key": API_KEY
-          }
+            Authorization: `Bearer ${token}`,
+            "X-Noroff-API-Key": API_KEY,
+          },
         });
 
         if (!res.ok) throw new Error("Delete failed");
 
         alert("Listing deleted.");
         fetchAuctions();
-
       } catch (err) {
         alert(err.message);
       }
@@ -269,23 +271,25 @@ if (newListingSection) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
-          "X-Noroff-API-Key": API_KEY
+          Authorization: `Bearer ${token}`,
+          "X-Noroff-API-Key": API_KEY,
         },
         body: JSON.stringify({
           title,
           endsAt,
           media: [{ url: mediaUrl, alt: title }],
-          description
-        })
+          description,
+        }),
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.errors?.[0]?.message || "Failed to create listing");
+      if (!res.ok)
+        throw new Error(
+          data.errors?.[0]?.message || "Failed to create listing",
+        );
 
       alert("Listing created!");
       fetchAuctions();
-
     } catch (err) {
       alert(err.message);
     }

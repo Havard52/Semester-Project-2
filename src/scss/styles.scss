@@ -1,4 +1,4 @@
-@import 'variables';
+@import "variables";
 
 // Main architecture
 body {
@@ -13,9 +13,9 @@ header {
   justify-content: space-between;
   align-items: center;
   padding: 1rem 2rem;
-  background-color: #66BB6A;
+  background-color: #66bb6a;
   font-family: "Funnel Display", sans-serif;
-  z-index: 1000; 
+  z-index: 1000;
 }
 
 #logo {
@@ -25,19 +25,19 @@ header {
 }
 
 main {
-  padding-top: 140px; 
+  padding-top: 140px;
 }
 
 @media (max-width: 768px) {
   main {
-    padding-top: 180px; 
+    padding-top: 180px;
   }
 }
 
 .container {
   border-radius: 2rem;
   max-width: 1200px;
-  margin: 0 auto; 
+  margin: 0 auto;
   padding: 1rem;
 }
 
@@ -50,11 +50,13 @@ a {
   text-decoration: none;
   color: black;
   &:hover {
-    color: #2E7D32;
+    color: #2e7d32;
   }
 }
 
-h1, h2, h3 {
+h1,
+h2,
+h3 {
   font-family: "Lexend Zetta", sans-serif;
 }
 
@@ -136,7 +138,6 @@ p {
     width: 100%;
   }
 
-
   #filterForm select,
   #filterForm input,
   #filterForm button {
@@ -148,7 +149,6 @@ p {
     align-self: flex-end;
     margin-top: 10px;
   }
-
 
   // Cards 1 per row
   .card {
@@ -170,4 +170,3 @@ p {
     flex: 0 1 22% !important;
   }
 }
-

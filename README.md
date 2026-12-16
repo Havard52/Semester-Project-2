@@ -14,6 +14,12 @@ The project is built using **HTML, CSS (Bootstrap & Sass), and JavaScript (ES Mo
 - Responsive UI built with Bootstrap 5
 - Rate-limited fetching to prevent API overuse
 
+## Portfolio 2 Improvements
+- Fixed code using Prettier.
+- Added meta description.
+- Improved repository structure by adding a .gitignore file
+  and removing node_modules from version control.
+
 
 ## Installation & Setup (Local)
 
